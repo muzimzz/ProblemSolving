@@ -33,7 +33,7 @@ public class BOJ_15686 {
             for (int j = 0; j < N; j++) {
                 board[i][j] = Integer.parseInt(st.nextToken());
                 if (board[i][j] == 1) {
-                    boolean add = house.add(new Pos(i, j));
+                    house.add(new Pos(i, j));
                 } else if (board[i][j] == 2) {
                     chicken.add(new Pos(i, j));
                 }
