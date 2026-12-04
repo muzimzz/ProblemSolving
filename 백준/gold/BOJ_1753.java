@@ -6,7 +6,7 @@ import java.io.*;
 public class BOJ_1753 {
 
     static int N, M;
-    static List<List<Node>> adj = new ArrayList<>();
+    static List<List<Edge>> graph = new ArrayList<>();
     static int[] dist;
 
     public static void main(String[] args) throws IOException {
@@ -15,67 +15,76 @@ public class BOJ_1753 {
         StringBuilder sb = new StringBuilder();
 
         st = new StringTokenizer(br.readLine());
+
         N = Integer.parseInt(st.nextToken());
         M = Integer.parseInt(st.nextToken());
-        dist = new int[N + 1];
-        for (int i = 1; i <= N; i++)
-            dist[i] = Integer.MAX_VALUE;
 
-        for (int i = 0; i <= N; i++)
-            adj.add(new ArrayList<>());
+        dist = new int[N + 1];
 
         int start = Integer.parseInt(br.readLine());
+        for (int i = 0; i <= N; i++) {
+            graph.add(new ArrayList<>());
+        }
 
         for (int i = 0; i < M; i++) {
             st = new StringTokenizer(br.readLine());
-            int s = Integer.parseInt(st.nextToken());
-            int e = Integer.parseInt(st.nextToken());
-            int weight = Integer.parseInt(st.nextToken());
-            adj.get(s).add(new Node(e, weight));
+            int u = Integer.parseInt(st.nextToken());
+            int v = Integer.parseInt(st.nextToken());
+            int w = Integer.parseInt(st.nextToken());
+
+            graph.get(u).add(new Edge(v, w));
         }
 
+        for (int i = 0; i <= N; i++) {
+            dist[i] = Integer.MAX_VALUE;
+        }
+
+        dist[start] = 0;
         bfs(start);
 
         for (int i = 1; i <= N; i++) {
-            if (dist[i] == Integer.MAX_VALUE)
-                sb.append("INF\n");
-            else
-                sb.append(dist[i]).append("\n");
+            sb.append(dist[i] == Integer.MAX_VALUE ? "INF" : dist[i]).append("\n");
         }
 
         System.out.println(sb);
 
     }
 
-    static class Node {
-        int end;
+    public static class Edge {
+        int to;
         int weight;
-        public Node(int end, int weight) {
-            this.end = end;
+
+        public Edge(int to, int weight) {
+            this.to = to;
             this.weight = weight;
         }
     }
 
+
     public static void bfs(int start) {
-        Queue<Node> q = new PriorityQueue<>((o1, o2) -> {
-            return o1.weight - o2.weight;
+        Queue<int[]> q = new PriorityQueue<>((o1, o2) -> {
+            return o1[1] - o2[1];
         });
-        q.add(new Node(start, 0));
-        dist[start] = 0;
+
+        q.offer(new int[] {start, 0});  // 현재 노드, 현재 노드까지의 누적 거리
+
         while (!q.isEmpty()) {
-            Node currNode = q.poll();
-            int curr = currNode.end;
-            int currWeight = currNode.weight;
-            if (currWeight > dist[curr])
-                continue;
-            for (Node nextNode : adj.get(curr)) {
-                int next = nextNode.end;
-                int newWeight = currWeight + nextNode.weight;
+            int[] currNode = q.poll();
+            int curr = currNode[0];
+            int weight = currNode[1];
+
+            if (weight > dist[curr]) continue;
+
+            for (Edge e : graph.get(curr)) {
+                int next = e.to;
+                int newWeight = weight + e.weight;
                 if (dist[next] > newWeight) {
                     dist[next] = newWeight;
-                    q.add(new Node(next, newWeight));
+                    q.offer(new int[] {next, newWeight});
                 }
             }
         }
+
+
     }
 }
